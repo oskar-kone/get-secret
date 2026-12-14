@@ -261,7 +261,7 @@ class TestStoreHeadless(unittest.TestCase):
         self.assertIn("no age recipient", str(ctx.exception))
 
     def test_missing_vault_with_recipient_creates_it(self):
-        # No vault but a .sops.yaml recipient exists: it is bootstrapped
+        # No vault but a recipient.json recipient exists: it is bootstrapped
         # (sops --encrypt an empty {}) then the values are set.
         spec = _spec()
         calls = []
@@ -271,9 +271,9 @@ class TestStoreHeadless(unittest.TestCase):
             return _ok()
 
         with tempfile.TemporaryDirectory() as d:
-            sops_cfg = Path(d) / "get-secret" / ".sops.yaml"
+            sops_cfg = Path(d) / "get-secret" / "recipient.json"
             sops_cfg.parent.mkdir(parents=True)
-            sops_cfg.write_text("creation_rules:\n  - age: age1xxxx\n")
+            sops_cfg.write_text('{"age": "age1xxxx"}\n')
             env = {"XDG_CONFIG_HOME": d}
             with (
                 mock.patch("get_secret.secretspec.shutil.which", return_value="/usr/bin/sops"),
@@ -483,9 +483,9 @@ class TestBackendFilteredList(unittest.TestCase):
 class TestTestEnv(unittest.TestCase):
     def _add_recipient(self, d: Path) -> None:
         """Give the headless storage check an age recipient to find."""
-        sops_cfg = d / "get-secret" / ".sops.yaml"
+        sops_cfg = d / "get-secret" / "recipient.json"
         sops_cfg.parent.mkdir(parents=True, exist_ok=True)
-        sops_cfg.write_text("creation_rules:\n  - age: age1xxxx\n")
+        sops_cfg.write_text('{"age": "age1xxxx"}\n')
 
     def test_both_all_present(self):
         out = io.StringIO()

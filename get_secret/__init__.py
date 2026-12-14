@@ -10,6 +10,7 @@ from .secretspec import DESKTOP_ATTRIBUTE as DESKTOP_ATTRIBUTE
 from .secretspec import INSTALL_HINTS as INSTALL_HINTS
 from .secretspec import SecretError as SecretError
 from .secretspec import SecretSpec as SecretSpec
+from .secretspec import age_recipient as age_recipient
 from .secretspec import age_recipient_configured as age_recipient_configured
 from .secretspec import append_audit as append_audit
 from .secretspec import audit_invocation as audit_invocation
@@ -23,10 +24,10 @@ from .secretspec import format_command as format_command
 from .secretspec import format_name_list as format_name_list
 from .secretspec import load_config as load_config
 from .secretspec import parse_policy as parse_policy
+from .secretspec import recipient_path as recipient_path
 from .secretspec import require_tool as require_tool
 from .secretspec import resolve_name as resolve_name
 from .secretspec import secrets_file_path as secrets_file_path
-from .secretspec import sops_config_path as sops_config_path
 from .secretspec import sops_env as sops_env
 from .secretspec import validate_config as validate_config
 

@@ -42,6 +42,7 @@ from pathlib import Path
 APP_DIRNAME = "get-secret"
 CONFIG_FILENAME = "config.json"
 SECRETS_FILENAME = "secrets.enc.json"
+RECIPIENT_FILENAME = "recipient.json"
 AUDIT_DIRNAME = "get-secret"
 # Default age identity sops decrypts the headless vault with. Used automatically
 # so a default setup needs no SOPS_AGE_KEY_FILE export; override by setting that
@@ -268,12 +269,12 @@ def audit_log_path(env: dict[str, str]) -> Path:
     return Path(base) / AUDIT_DIRNAME / AUDIT_FILENAME
 
 
-def sops_config_path(env: dict[str, str]) -> Path:
-    """Return the expected ``.sops.yaml`` path next to the vault.
+def recipient_path(env: dict[str, str]) -> Path:
+    """Return the age recipient file: ``<config_dir>/recipient.json``.
 
-    sops itself searches from the vault's directory upward, but the canonical
-    place for this app is beside the vault in the config dir."""
-    return config_dir(env) / ".sops.yaml"
+    It holds the public age recipient used to encrypt a NEW headless vault, as
+    ``{"age": "age1..."}``. A public key is not a secret."""
+    return config_dir(env) / RECIPIENT_FILENAME
 
 
 def default_age_key_path(env: dict[str, str] | None = None) -> Path:
@@ -294,7 +295,9 @@ def sops_env(env: dict[str, str]) -> dict[str, str]:
     ``SOPS_AGE_KEY_FILE`` / ``SOPS_AGE_KEY`` themselves and that default file
     exists. A user who keeps the key elsewhere (or uses a hardware token) simply
     exports ``SOPS_AGE_KEY_FILE`` and it is left untouched. The rest of the
-    environment (PATH, etc.) is preserved so ``sops`` is still found.
+    environment (PATH, etc.) is preserved so ``sops`` is still found. The age
+    recipient from ``recipient.json`` is passed as ``SOPS_AGE_RECIPIENTS``, so
+    sops needs no ``.sops.yaml``.
     """
     out = dict(env)
     already_set = out.get("SOPS_AGE_KEY_FILE") or out.get("SOPS_AGE_KEY")
@@ -302,26 +305,35 @@ def sops_env(env: dict[str, str]) -> dict[str, str]:
         default = default_age_key_path(env)
         if default.is_file():
             out["SOPS_AGE_KEY_FILE"] = str(default)
+    recipient = age_recipient(env)
+    if recipient:
+        out["SOPS_AGE_RECIPIENTS"] = recipient
     return out
 
 
-def age_recipient_configured(env: dict[str, str]) -> bool:
-    """True if sops has an age recipient to encrypt a NEW vault to.
+def age_recipient(env: dict[str, str]) -> str | None:
+    """Return the age recipient to encrypt a NEW vault to, or None.
 
-    A recipient is needed only to *create* the vault. It can come from a
-    ``.sops.yaml`` with a creation rule (searched from the config dir upward),
-    or the ``SOPS_AGE_RECIPIENTS`` environment variable. Editing an existing
-    vault needs the private key instead, which is not checked here.
+    A recipient is needed only to *create* the vault. It comes from the
+    ``SOPS_AGE_RECIPIENTS`` environment variable, or from ``recipient.json`` in
+    the config dir (``{"age": "age1..."}``). Editing an existing vault needs the
+    private key instead, which is not checked here. An unreadable or malformed
+    file counts as not configured.
     """
-    if env.get("SOPS_AGE_RECIPIENTS"):
-        return True
-    # Walk from the config dir upward looking for a .sops.yaml, as sops does.
-    start = config_dir(env)
-    for d in (start, *start.parents):
-        cand = d / ".sops.yaml"
-        if cand.is_file():
-            return True
-    return False
+    from_env = env.get("SOPS_AGE_RECIPIENTS")
+    if from_env:
+        return from_env
+    try:
+        data = json.loads(recipient_path(env).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("age") if isinstance(data, dict) else None
+    return value if isinstance(value, str) and value else None
+
+
+def age_recipient_configured(env: dict[str, str]) -> bool:
+    """True if :func:`age_recipient` finds a recipient."""
+    return age_recipient(env) is not None
 
 
 def format_audit_line(
