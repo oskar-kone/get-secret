@@ -84,4 +84,5 @@ Follow these steps in order. Do not tag before every step passes.
 | `tests/` | unit tests (`python3 -m unittest discover -s tests`) |
 | `docs/` | tutorial and how-to guides |
 | `man/` | man pages (roff) |
-| `debian/` | Debian packaging |
+| `debian/` | Debian packaging; `debian/changelog` is the history file |
+| `changelog` | symlink to `debian/changelog`, for easy finding |

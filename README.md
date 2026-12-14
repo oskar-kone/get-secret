@@ -130,7 +130,7 @@ output and the `.deb`. The source tree stays clean, and `make clean` removes
 `build/` and the tool caches. `make lint` also checks that `LICENSE` has the
 address from `AUTHOR` and that the changelog is complete.
 
-`debian/changelog` is a history file and is not generated. Every entry ends with
+`debian/changelog` (also reachable as `changelog` in the repo root, a symlink) is a history file and is not generated. Every entry ends with
 the name and e-mail address of the maintainer at the time of that release and a
 fixed date, so a rebuild gives the same package. `tools/changelog.py` helps with it:
 
