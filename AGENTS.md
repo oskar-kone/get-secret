@@ -27,9 +27,11 @@ documentation in `docs/` and `man/`.
 
 - Examples use neutral names such as `example-service`.
 - No company, product, host or ticket names. The only personal identifier is
-  the owner's e-mail address. It is stored once in `AUTHOR` (name and e-mail).
-  `LICENSE` is a plain file and the only allowed copy. Never write the address
-  anywhere else. Generated files get it injected from `AUTHOR`.
+  the owner's e-mail address. The current maintainer is stored once in `AUTHOR`
+  (name and e-mail). Generated files get it injected from `AUTHOR`. Two files
+  may hold the address written out: `LICENSE`, a plain file, and
+  `debian/changelog`, a history file where each entry names the maintainer at
+  that time. Never write it anywhere else.
 - Names are singular: `get-secret`, `set-secret`.
 
 ## Working rules
@@ -54,20 +56,20 @@ Follow these steps in order. Do not tag before every step passes.
    backward-compatible features, major for a change that breaks the command
    line or the `config.json` format.
 3. Add the changelog entry: `tools/changelog.py new <version>`. The version is
-   stored only in `debian/changelog.in`; every other file gets it injected. The
-   tool fills the bullets from the commit subjects since the last release tag.
-4. Edit the entry in `debian/changelog.in`: rewrite the bullets so they tell a
+   stored only in `debian/changelog`; every other file gets it injected. The
+   tool writes the maintainer from `AUTHOR` into the entry and fills the bullets
+   from the commit subjects since the last release tag.
+4. Edit the entry in `debian/changelog`: rewrite the bullets so they tell a
    user what changed, drop noise, and remove any `<WRITE CHANGES HERE>`. Never
-   write the e-mail address; the trailer keeps `@AUTHOR@`. Do not edit older
-   entries or their dates.
+   edit older entries, their maintainers or their dates; they record the history.
 5. Run `make all`. The changelog check, tests, lint, license check, package
    build and lintian must all pass. Fix any failure before continuing.
 6. Check the built package: `dpkg -I build/get-secret_<version>_all.deb` shows
    the new version, and `man -l build/get-secret-<version>/man/get-secret.1`
    shows it in the footer.
-7. Commit `debian/changelog.in` alone, with the subject `Release <version>`.
+7. Commit `debian/changelog` alone, with the subject `Release <version>`.
 8. Tag that commit with an annotated tag: `git tag -a v<version> -m "get-secret <version>"`.
-   The tag name is `v` plus the newest version in `debian/changelog.in`.
+   The tag name is `v` plus the newest version in `debian/changelog`.
 9. Run `make clean`.
 10. Do not push the commit or the tag, make the repo public, or publish the
     package without the user's confirmation. Never move or delete a tag that
