@@ -5,6 +5,7 @@ deb:
 	dpkg-buildpackage -us -uc -b
 	mkdir -p dist
 	mv ../get-secret_*.deb ../get-secret_*.buildinfo ../get-secret_*.changes dist/
+	lintian --profile debian --fail-on error,warning dist/get-secret_*.changes
 
 test: ruff-format ruff-lint mypy unittest
 lint: ruff-format-check ruff-lint mypy unittest

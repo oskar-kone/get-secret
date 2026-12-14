@@ -37,7 +37,8 @@ documentation in `docs/` and `man/`.
   or changed, in the imperative mood (for example "Add man page for set-secret").
 - A change to a command-line option updates `--help`, the man page in `man/`
   and the how-to in `docs/` in the same commit or in the next one.
-- A change to the Debian files is checked with `make deb` and `lintian`.
+- A change to the Debian files is checked with `make deb`. It builds the package and
+  runs `lintian` on it; the target fails on any lintian error or warning.
 - Each tool stays runnable from a checkout (`bin/get-secret`) and from the
   installed package.
 

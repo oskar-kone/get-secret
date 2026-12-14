@@ -116,7 +116,7 @@ All paths honour `$XDG_CONFIG_HOME` and `$XDG_STATE_HOME`.
 
 ```bash
 make test      # format, lint, type check and unit tests
-make deb       # build the Debian package
+make deb       # build the Debian package and check it with lintian (needs lintian)
 ```
 
 Standard library only at runtime. See [AGENTS.md](AGENTS.md) for the rules for
