@@ -25,20 +25,23 @@ set-secret example-service
 ```
 
 The command stops and prints a block starting with `"example-service": {`. It
-also created an empty `~/.config/get-secret/config.json`. This is expected: the
+also created `~/.config/get-secret/config.json` with empty `options` and `secrets`. This is expected: the
 name is not known yet.
 
 ## 3. Add the entry
 
-Open `~/.config/get-secret/config.json` and paste the block between the braces:
+Open `~/.config/get-secret/config.json` and paste the block inside `secrets`:
 
 ```json
 {
-  "example-service": {
-    "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
-    "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
-    "headless": {"key": "example-service", "fields": ["id", "secret"]},
-    "policy": {"cache": 60}
+  "options": {},
+  "secrets": {
+    "example-service": {
+      "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
+      "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
+      "headless": {"key": "example-service", "fields": ["id", "secret"]},
+      "policy": {"cache": 60}
+    }
   }
 }
 ```

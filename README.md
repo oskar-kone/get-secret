@@ -47,9 +47,14 @@ bin/get-secret --help
 bin/set-secret --help
 ```
 
-Requirements: Python 3.12 or newer. Desktop backend: `pkexec`, `secret-tool`
-and a running keyring. Headless backend: `age` and `sops`. Check them with
-`set-secret --test-env`.
+Requirements: Python 3.12 or newer.
+
+- Desktop backend: `pkexec` and `secret-tool` (`sudo apt install pkexec
+  libsecret-tools`) and a running keyring.
+- Headless backend: `age` (`sudo apt install age`) and `sops` (download it
+  from https://github.com/getsops/sops/releases).
+
+Check them with `set-secret --test-env`.
 
 ## Quick start
 
@@ -66,14 +71,43 @@ More:
 - [How to store and manage secrets](docs/howto-set-secret.md)
 - Man pages: `man get-secret`, `man set-secret` (after installing the package)
 
+## Config format
+
+One JSON file holds everything the tools configure. `set-secret` validates it
+(`set-secret --test-env`). `get-secret` only reads it.
+
+```json
+{
+  "options": {
+    "age_key_file": "~/.config/sops/age/keys.txt.age",
+    "age_recipient": "age1..."
+  },
+  "secrets": {
+    "example-service": {
+      "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
+      "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
+      "headless": {"key": "example-service", "fields": ["id", "secret"]},
+      "policy": {"cache": 900}
+    }
+  }
+}
+```
+
+- `options.age_key_file`: the age key sops uses. Default `~/.config/sops/age/keys.txt.age`.
+- `options.age_recipient`: the public age key used to create the encrypted store.
+- `secrets.<name>.env`: the variables the command reads. The i-th stored value
+  fills the i-th variable.
+- `secrets.<name>.desktop` and `.headless`: where the values are stored. One of
+  them is enough. Each needs one item (`items` or `fields`) per variable.
+- `secrets.<name>.policy`: `prompt-always`, `deny` or `{"cache": <seconds>}`.
+
 ## Files
 
 All paths honour `$XDG_CONFIG_HOME` and `$XDG_STATE_HOME`.
 
 | What | Path |
 | --- | --- |
-| Config (names, variables, policy) | `~/.config/get-secret/config.json` |
-| age recipient (headless, public key) | `~/.config/get-secret/recipient.json` |
+| Config (options, names, variables, policy) | `~/.config/get-secret/config.json` |
 | Headless encrypted vault | `~/.config/get-secret/secrets.enc.json` |
 | age private key (headless) | `~/.config/sops/age/keys.txt.age` |
 | Audit log | `~/.local/state/get-secret/audit.log` |

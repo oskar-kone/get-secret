@@ -25,18 +25,22 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    set-secret example-service
    ```
 
-   It prints a ready-to-paste entry and the config path, and creates an empty
-   `~/.config/get-secret/config.json` if none exists.
+   It prints a ready-to-paste entry and the config path, and creates
+   `~/.config/get-secret/config.json` with empty `options` and `secrets` if none
+   exists.
 
-2. Add the entry to `~/.config/get-secret/config.json`. Each field:
+2. Add the entry under `secrets` in `~/.config/get-secret/config.json`. Each
+   field:
 
    ```json
    {
-     "example-service": {
-       "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
-       "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
-       "headless": {"key": "example-service", "fields": ["id", "secret"]},
-       "policy": {"cache": 900}
+     "secrets": {
+       "example-service": {
+         "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
+         "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
+         "headless": {"key": "example-service", "fields": ["id", "secret"]},
+         "policy": {"cache": 900}
+       }
      }
    }
    ```
@@ -47,7 +51,18 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    - `headless`: the top-level JSON key and one field per value.
    - `policy`: `"prompt-always"`, `"deny"` or `{"cache": <seconds>}`.
 
-3. Store the values. Each is asked with a hidden prompt and never appears on a
+   You need only the backend you use: `desktop` or `headless`. Each needs one
+   item per `env` variable.
+
+3. Validate the config. `set-secret` checks names, variable names, list
+   lengths, storage coordinates, policy and options, and refuses to store while
+   anything is wrong:
+
+   ```bash
+   set-secret --test-env
+   ```
+
+4. Store the values. Each is asked with a hidden prompt and never appears on a
    command line:
 
    ```bash
@@ -56,7 +71,7 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
 
    Without `--keyring` or `--headless`, both backends are filled.
 
-4. Check that the name is known:
+5. Check that the name is known:
 
    ```bash
    get-secret --list
@@ -75,16 +90,19 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    Use a passphrase or a hardware token. A key without one lets `sops` decrypt
    with no approval.
 
-2. Write the public key to the recipient file. It is used only to create the
-   encrypted store, and a public key is not a secret:
+2. Print the public key and put it in `config.json` as `options.age_recipient`.
+   It is used only to create the encrypted store, and a public key is not a
+   secret:
 
    ```bash
-   mkdir -p ~/.config/get-secret
-   PUB=$(age -d ~/.config/sops/age/keys.txt.age | age-keygen -y)
-   printf '{"age": "%s"}\n' "$PUB" > ~/.config/get-secret/recipient.json
+   age -d ~/.config/sops/age/keys.txt.age | age-keygen -y
    ```
 
-   Instead of the file, you can set `SOPS_AGE_RECIPIENTS` to the public key.
+   ```json
+   {"options": {"age_recipient": "age1..."}, "secrets": {}}
+   ```
+
+   Instead, you can set `SOPS_AGE_RECIPIENTS` in the environment.
 
 3. Back up `~/.config/sops/age/keys.txt.age` offline. Without it there is no
    recovery.
@@ -95,7 +113,8 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    set-secret example-service --headless
    ```
 
-   If the key is elsewhere, set `SOPS_AGE_KEY_FILE` to its path.
+   If the key is elsewhere, set `options.age_key_file` in `config.json` or
+   `SOPS_AGE_KEY_FILE` in the environment.
 
 ## Steps: rotate a value
 
@@ -134,5 +153,7 @@ through `get-secret` receives the values.
 - `refused non-interactive use`: you ran `set-secret` without a terminal. Run it
   in a terminal. A human-run automation script can set
   `SET_SECRET_ALLOW_NONINTERACTIVE=1`. Agents must not.
-- `no vault and no age recipient`: do the headless setup steps 1 and 2.
+- `no age recipient`: do the headless setup steps 1 and 2.
+- `config problem`: the config file is invalid. `set-secret --test-env` lists
+  each problem.
 - Run `set-secret --test-env` to see which helper is missing.
