@@ -53,19 +53,21 @@ Follow these steps in order. Do not tag before every step passes.
 2. Choose the version by semantic versioning: patch for fixes, minor for
    backward-compatible features, major for a change that breaks the command
    line or the `config.json` format.
-3. Write the new version into `VERSION` (only there; every other file gets it
-   injected).
-4. Update the entry text in `debian/changelog.in` so it describes this release.
-   Keep older entries, if any, written out in full below the placeholder entry.
-5. Run `make all`. The tests, lint, license check, package build and lintian
-   must all pass. Fix any failure before continuing.
+3. Add the changelog entry: `tools/changelog.py new <version>`. The version is
+   stored only in `debian/changelog.in`; every other file gets it injected. The
+   tool fills the bullets from the commit subjects since the last release tag.
+4. Edit the entry in `debian/changelog.in`: rewrite the bullets so they tell a
+   user what changed, drop noise, and remove any `<WRITE CHANGES HERE>`. Never
+   write the e-mail address; the trailer keeps `@AUTHOR@`. Do not edit older
+   entries or their dates.
+5. Run `make all`. The changelog check, tests, lint, license check, package
+   build and lintian must all pass. Fix any failure before continuing.
 6. Check the built package: `dpkg -I build/get-secret_<version>_all.deb` shows
    the new version, and `man -l build/get-secret-<version>/man/get-secret.1`
    shows it in the footer.
-7. Commit `VERSION` and `debian/changelog.in` alone, with the subject
-   `Release <version>`.
+7. Commit `debian/changelog.in` alone, with the subject `Release <version>`.
 8. Tag that commit with an annotated tag: `git tag -a v<version> -m "get-secret <version>"`.
-   The tag name is `v` plus the content of `VERSION`.
+   The tag name is `v` plus the newest version in `debian/changelog.in`.
 9. Run `make clean`.
 10. Do not push the commit or the tag, make the repo public, or publish the
     package without the user's confirmation. Never move or delete a tag that
@@ -76,6 +78,7 @@ Follow these steps in order. Do not tag before every step passes.
 | Path | Content |
 | --- | --- |
 | `bin/` | the two executables |
+| `tools/` | development tools (`changelog.py`) |
 | `tests/` | unit tests (`python3 -m unittest discover -s tests`) |
 | `docs/` | tutorial and how-to guides |
 | `man/` | man pages (roff) |

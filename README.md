@@ -121,15 +121,23 @@ make test      # format, ruff, mypy and unit tests
 make all       # make test, then make deb
 ```
 
-The version is stored once in `VERSION` and the author once in `AUTHOR`. `make`
-injects them into the generated files: the man pages (sources are `man/*.1`) and
-`debian/control`, `debian/copyright` and `debian/changelog` (sources are
-`debian/*.in`). Everything generated is written to `build/`: a staged copy of the
-sources with the injected files, the Debian build output and the `.deb`. The
-source tree stays clean, and `make clean` removes `build/` and the tool caches.
-To release a new version, change `VERSION` and the entry text in
-`debian/changelog.in`. The entry for the current version uses the placeholders;
-older entries, if any, are written out in full above it. `make lint` checks that `LICENSE` has the address from `AUTHOR`.
+The version is stored once, in the newest entry of `debian/changelog.in`, and the
+author once in `AUTHOR`. `make` injects them into the generated files: the man
+pages (sources are `man/*.1`) and `debian/control`, `debian/copyright` and
+`debian/changelog` (sources are `debian/*.in`). Everything generated is written to
+`build/`: a staged copy of the sources with the injected files, the Debian build
+output and the `.deb`. The source tree stays clean, and `make clean` removes
+`build/` and the tool caches. `make lint` also checks that `LICENSE` has the
+address from `AUTHOR` and that the changelog is complete.
+
+The changelog keeps the full history. Every entry ends with `@AUTHOR@` and a fixed
+date, so a rebuild gives the same package. `tools/changelog.py` helps with it:
+
+```bash
+tools/changelog.py new 1.1.0   # add an entry; bullets come from the commits since the last tag
+tools/changelog.py check       # validate the changelog (make lint runs it)
+tools/changelog.py version     # print the newest version
+```
 
 Standard library only at runtime. See [AGENTS.md](AGENTS.md) for the rules for
 contributors and AI agents.
