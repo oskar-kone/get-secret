@@ -1,4 +1,4 @@
-SOURCES := bin/get-secret bin/set-secret get_secret tests
+SOURCES := bin/get-secret bin/set-secret tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
 deb:
@@ -15,8 +15,8 @@ ruff-format-check:
 ruff-lint:
 	$(UV_RUN) ruff check $(SOURCES)
 mypy:
-	$(UV_RUN) mypy bin/get-secret get_secret
-	$(UV_RUN) mypy bin/set-secret get_secret
+	$(UV_RUN) mypy bin/get-secret
+	$(UV_RUN) mypy bin/set-secret
 unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:

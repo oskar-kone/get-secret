@@ -5,9 +5,10 @@ Instructions for AI agents and contributors working in this repository.
 ## What this repo is
 
 Two stand-alone command-line tools, `get-secret` and `set-secret`, written in
-Python 3.12 with the standard library only. They share the package
-`get_secret/` (config model). Debian packaging is in
-`debian/`, documentation in `docs/` and `man/`.
+Python 3.12 with the standard library only. Each is a single file with no
+shared module. They agree on the format of `config.json`: `set-secret`
+validates it, `get-secret` only reads it. Debian packaging is in `debian/`,
+documentation in `docs/` and `man/`.
 
 ## Security rules
 
@@ -45,7 +46,6 @@ Python 3.12 with the standard library only. They share the package
 | Path | Content |
 | --- | --- |
 | `bin/` | the two executables |
-| `get_secret/` | shared shared config model (`secretspec.py`) |
 | `tests/` | unit tests (`python3 -m unittest discover -s tests`) |
 | `docs/` | tutorial and how-to guides |
 | `man/` | man pages (roff) |
