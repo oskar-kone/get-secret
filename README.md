@@ -73,8 +73,8 @@ All paths honour `$XDG_CONFIG_HOME` and `$XDG_STATE_HOME`.
 | What | Path |
 | --- | --- |
 | Config (names, variables, policy) | `~/.config/get-secret/config.json` |
-| sops config (headless recipient) | `~/.config/get-secret/.sops.yaml` |
-| Headless encrypted vault | `~/.config/get-secret/secrets.enc.yaml` |
+| age recipient (headless, public key) | `~/.config/get-secret/recipient.json` |
+| Headless encrypted vault | `~/.config/get-secret/secrets.enc.json` |
 | age private key (headless) | `~/.config/sops/age/keys.txt.age` |
 | Audit log | `~/.local/state/get-secret/audit.log` |
 

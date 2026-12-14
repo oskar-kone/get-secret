@@ -35,7 +35,7 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
      "example-service": {
        "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
        "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
-       "headless": {"yaml_key": "example-service", "fields": ["id", "secret"]},
+       "headless": {"key": "example-service", "fields": ["id", "secret"]},
        "policy": {"cache": 900}
      }
    }
@@ -44,7 +44,7 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    - `env`: the variables the command reads. The i-th stored value fills the
      i-th variable.
    - `desktop`: the keyring attribute and one item name per value.
-   - `headless`: the top-level YAML key and one field per value.
+   - `headless`: the top-level JSON key and one field per value.
    - `policy`: `"prompt-always"`, `"deny"` or `{"cache": <seconds>}`.
 
 3. Store the values. Each is asked with a hidden prompt and never appears on a
@@ -75,17 +75,16 @@ Only a human at a terminal does this. An AI agent must never run `set-secret`.
    Use a passphrase or a hardware token. A key without one lets `sops` decrypt
    with no approval.
 
-2. Write the sops config with the public key, beside the vault:
+2. Write the public key to the recipient file. It is used only to create the
+   encrypted store, and a public key is not a secret:
 
    ```bash
    mkdir -p ~/.config/get-secret
    PUB=$(age -d ~/.config/sops/age/keys.txt.age | age-keygen -y)
-   cat > ~/.config/get-secret/.sops.yaml <<EOF
-   creation_rules:
-     - path_regex: \.enc\.yaml\$
-       age: $PUB
-   EOF
+   printf '{"age": "%s"}\n' "$PUB" > ~/.config/get-secret/recipient.json
    ```
+
+   Instead of the file, you can set `SOPS_AGE_RECIPIENTS` to the public key.
 
 3. Back up `~/.config/sops/age/keys.txt.age` offline. Without it there is no
    recovery.

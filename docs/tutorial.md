@@ -37,7 +37,7 @@ Open `~/.config/get-secret/config.json` and paste the block between the braces:
   "example-service": {
     "env": ["EXAMPLE_SERVICE_ID", "EXAMPLE_SERVICE_SECRET"],
     "desktop": {"attribute": "get-secret", "items": ["example-service-id", "example-service-secret"]},
-    "headless": {"yaml_key": "example-service", "fields": ["id", "secret"]},
+    "headless": {"key": "example-service", "fields": ["id", "secret"]},
     "policy": {"cache": 60}
   }
 }
