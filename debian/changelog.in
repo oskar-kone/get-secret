@@ -1,4 +1,4 @@
-get-secret (@VERSION@) unstable; urgency=medium
+get-secret (1.0.0) unstable; urgency=medium
 
   * First stable release.
   * get-secret runs a command with a named secret after approval.
@@ -6,4 +6,5 @@ get-secret (@VERSION@) unstable; urgency=medium
   * Desktop keyring and age/sops headless backends.
   * Man pages for both tools.
 
- -- @AUTHOR@  @RFC_DATE@
+ -- @AUTHOR@  Mon, 14 Dec 2026 16:35:00 +0200
+
