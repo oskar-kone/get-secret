@@ -1,5 +1,9 @@
 get-secret (@VERSION@) unstable; urgency=medium
 
-  * Initial release: get-secret and set-secret with man pages.
+  * First stable release.
+  * get-secret runs a command with a named secret after approval.
+  * set-secret stores, lists and validates secrets and the JSON config.
+  * Desktop keyring and age/sops headless backends.
+  * Man pages for both tools.
 
  -- @AUTHOR@  @RFC_DATE@
