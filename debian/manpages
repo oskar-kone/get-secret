@@ -1,2 +1,2 @@
-build/man/get-secret.1
-build/man/set-secret.1
+man/get-secret.1
+man/set-secret.1

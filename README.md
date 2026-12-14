@@ -37,7 +37,7 @@ From the Debian package (installs both tools and their man pages):
 
 ```bash
 make deb
-sudo apt install ./dist/get-secret_*_all.deb
+sudo apt install ./build/get-secret_*_all.deb
 ```
 
 From a checkout, run the tools directly:
@@ -122,9 +122,11 @@ make all       # make test, then make deb
 ```
 
 The version is stored once in `VERSION` and the author once in `AUTHOR`. `make`
-injects them into the generated files: the man pages in `build/man/` (sources are
-`man/*.1`) and `debian/control`, `debian/copyright` and `debian/changelog`
-(sources are `debian/*.in`). Edit the sources, never the generated files.
+injects them into the generated files: the man pages (sources are `man/*.1`) and
+`debian/control`, `debian/copyright` and `debian/changelog` (sources are
+`debian/*.in`). Everything generated is written to `build/`: a staged copy of the
+sources with the injected files, the Debian build output and the `.deb`. The
+source tree stays clean, and `make clean` removes `build/` and the tool caches.
 To release a new version, change `VERSION` and the entry text in
 `debian/changelog.in`. The entry for the current version uses the placeholders;
 older entries, if any, are written out in full above it. `make lint` checks that `LICENSE` has the address from `AUTHOR`.
