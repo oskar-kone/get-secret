@@ -15,7 +15,7 @@ coordinates::
       "<name>": {
         "env": ["VAR_A", "VAR_B"],
         "desktop":  {"attribute": "get-secret", "items": ["a-item", "b-item"]},
-        "headless": {"yaml_key": "<name>", "fields": ["field_a", "field_b"]},
+        "headless": {"key": "<name>", "fields": ["field_a", "field_b"]},
         "policy": "prompt-always" | "deny" | {"cache": <seconds>}
       }
     }
@@ -81,7 +81,7 @@ class SecretSpec:
     env: tuple[str, ...]
     desktop_attribute: str
     desktop_items: tuple[str, ...]
-    headless_yaml_key: str
+    headless_key: str
     headless_fields: tuple[str, ...]
     policy: str | int  # "prompt-always" | "deny" | int (cache seconds)
 
@@ -121,7 +121,7 @@ def config_path(env: dict[str, str]) -> Path:
 
 def secrets_file_path(env: dict[str, str]) -> Path:
     """Return the local encrypted headless vault path
-    (``<config_dir>/secrets.enc.yaml``)."""
+    (``<config_dir>/secrets.enc.json``)."""
     return config_dir(env) / SECRETS_FILENAME
 
 
@@ -151,7 +151,7 @@ def _parse_entry(name: str, entry: object) -> SecretSpec:
         env=tuple(env_vars),
         desktop_attribute=str(desktop.get("attribute", DESKTOP_ATTRIBUTE)),
         desktop_items=tuple(items),
-        headless_yaml_key=str(headless.get("yaml_key", name)),
+        headless_key=str(headless.get("key", name)),
         headless_fields=tuple(fields),
         policy=parse_policy(entry.get("policy", "prompt-always"), name),
     )
@@ -235,7 +235,7 @@ def resolve_name(config: dict[str, SecretSpec], name: str) -> SecretSpec:
         env=(),
         desktop_attribute=DESKTOP_ATTRIBUTE,
         desktop_items=(),
-        headless_yaml_key=name,
+        headless_key=name,
         headless_fields=(),
         policy="prompt-always",
     )
@@ -400,7 +400,7 @@ def example_config_entry(name: str) -> str:
         f'  "env": {arr(f"{env_stem}_ID", f"{env_stem}_SECRET")},\n'
         f'  "desktop": {{"attribute": "{DESKTOP_ATTRIBUTE}", '
         f'"items": {arr(f"{name}-id", f"{name}-secret")}}},\n'
-        f'  "headless": {{"yaml_key": "{name}", "fields": {arr("id", "secret")}}},\n'
+        f'  "headless": {{"key": "{name}", "fields": {arr("id", "secret")}}},\n'
         f'  "policy": {{"cache": 900}}\n'
         f"}}"
     )

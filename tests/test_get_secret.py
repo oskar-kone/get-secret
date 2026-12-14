@@ -82,7 +82,7 @@ def _spec(**kw) -> SecretSpec:
         env=("EXAMPLE_CLIENT_ID", "EXAMPLE_CLIENT_SECRET"),
         desktop_attribute="get-secret",
         desktop_items=("example-service-id", "example-service-secret"),
-        headless_yaml_key="example-service",
+        headless_key="example-service",
         headless_fields=("client_id", "client_secret"),
         policy="prompt-always",
     )
@@ -110,7 +110,7 @@ class TestLoadConfig(unittest.TestCase):
                 "example-service": {
                     "env": ["EXAMPLE_CLIENT_ID", "EXAMPLE_CLIENT_SECRET"],
                     "desktop": {"attribute": "get-secret", "items": ["a", "b"]},
-                    "headless": {"yaml_key": "example-service", "fields": ["id", "secret"]},
+                    "headless": {"key": "example-service", "fields": ["id", "secret"]},
                     "policy": {"cache": 900},
                 }
             },
@@ -129,7 +129,7 @@ class TestLoadConfig(unittest.TestCase):
                     "x": {
                         "env": ["A", "B"],
                         "desktop": {"attribute": "get-secret", "items": ["only-one"]},
-                        "headless": {"yaml_key": "x", "fields": ["a", "b"]},
+                        "headless": {"key": "x", "fields": ["a", "b"]},
                         "policy": "prompt-always",
                     }
                 },
@@ -149,7 +149,7 @@ class TestLoadConfig(unittest.TestCase):
                     "x": {
                         "env": ["A"],
                         "desktop": {"attribute": "get-secret", "items": ["i"]},
-                        "headless": {"yaml_key": "x", "fields": ["f"]},
+                        "headless": {"key": "x", "fields": ["f"]},
                         "policy": "sometimes",
                     }
                 },
@@ -167,7 +167,7 @@ class TestLoadConfig(unittest.TestCase):
                     "x": {
                         "env": ["A"],
                         "desktop": {"attribute": "get-secret", "items": ["i"]},
-                        "headless": {"yaml_key": "x", "fields": ["f"]},
+                        "headless": {"key": "x", "fields": ["f"]},
                         "policy": {"cache": 300},
                     }
                 },
@@ -711,7 +711,7 @@ class TestListNames(unittest.TestCase):
                     "example-service": {
                         "env": ["A", "B"],
                         "desktop": {"attribute": "get-secret", "items": ["a", "b"]},
-                        "headless": {"yaml_key": "example-service", "fields": ["id", "secret"]},
+                        "headless": {"key": "example-service", "fields": ["id", "secret"]},
                         "policy": {"cache": 900},
                     }
                 }

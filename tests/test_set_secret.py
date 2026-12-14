@@ -66,7 +66,7 @@ def _spec(**kw) -> SecretSpec:
         env=("EXAMPLE_CLIENT_ID", "EXAMPLE_CLIENT_SECRET"),
         desktop_attribute="get-secret",
         desktop_items=("example-service-id", "example-service-secret"),
-        headless_yaml_key="example-service",
+        headless_key="example-service",
         headless_fields=("client_id", "client_secret"),
         policy="prompt-always",
     )
@@ -85,7 +85,7 @@ _SAMPLE_CONFIG = {
             "attribute": "get-secret",
             "items": ["example-service-id", "example-service-secret"],
         },
-        "headless": {"yaml_key": "example-service", "fields": ["client_id", "client_secret"]},
+        "headless": {"key": "example-service", "fields": ["client_id", "client_secret"]},
         "policy": {"cache": 900},
     }
 }
@@ -664,7 +664,7 @@ class TestExampleConfigEntry(unittest.TestCase):
         entry = obj["my-svc"]
         self.assertEqual(entry["env"], ["MY_SVC_ID", "MY_SVC_SECRET"])
         self.assertEqual(entry["desktop"]["items"], ["my-svc-id", "my-svc-secret"])
-        self.assertEqual(entry["headless"]["yaml_key"], "my-svc")
+        self.assertEqual(entry["headless"]["key"], "my-svc")
         self.assertEqual(entry["policy"], {"cache": 900})
 
 
@@ -707,7 +707,7 @@ class TestConfigRobustness(unittest.TestCase):
                         "good": {
                             "env": ["A"],
                             "desktop": {"attribute": "get-secret", "items": ["i"]},
-                            "headless": {"yaml_key": "good", "fields": ["f"]},
+                            "headless": {"key": "good", "fields": ["f"]},
                             "policy": "prompt-always",
                         },
                         "bad": {
