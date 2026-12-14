@@ -1,0 +1,3 @@
+bin/get-secret usr/bin
+bin/set-secret usr/bin
+get_secret/*.py usr/lib/python3/dist-packages/get_secret

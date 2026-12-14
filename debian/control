@@ -1,0 +1,22 @@
+Source: get-secret
+Section: utils
+Priority: optional
+Maintainer: Oskar Lönnberg <oskar.lonnberg@kone.com>
+Build-Depends: debhelper-compat (= 13), dh-python
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: get-secret
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3 (>= 3.12)
+Recommends: libsecret-tools, pkexec | policykit-1
+Suggests: age, sops
+Description: hand named secrets to a command after user approval
+ get-secret runs a command with a named secret in its environment after the
+ user approves. The secret is never written to disk, never passed on a command
+ line and never printed. set-secret stores the values in the desktop keyring or
+ in an age and sops encrypted file, lists names, checks dependencies and shows
+ the audit log.
+ .
+ set-secret is for a human at a terminal only. AI agents and scripts use
+ get-secret.

@@ -1,0 +1,7 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --with python3
+
+# Nothing to build, and the Makefile targets are developer checks, not build steps.
+override_dh_auto_build override_dh_auto_test override_dh_auto_clean:
