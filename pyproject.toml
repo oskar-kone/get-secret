@@ -1,4 +1,4 @@
-# Tool settings only. The version is in debian/changelog.in and the author in AUTHOR.
+# Tool settings only. The version is in debian/changelog and the author in AUTHOR.
 [tool.ruff]
 line-length = 100
 extend-exclude = ["*.pyc", "__pycache__", "debian"]

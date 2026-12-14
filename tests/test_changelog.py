@@ -32,21 +32,25 @@ OLD = """get-secret (1.1.0) unstable; urgency=medium
   * Fix a bug
     that needs a long line.
 
- -- @AUTHOR@  Mon, 14 Dec 2026 16:35:00 +0200
+ -- Test Person <test@example.org>  Mon, 14 Dec 2026 16:35:00 +0200
 
 get-secret (1.0.0) unstable; urgency=medium
 
   * First release.
 
- -- @AUTHOR@  Fri, 11 Dec 2026 10:00:00 +0200
+ -- Test Person <test@example.org>  Fri, 11 Dec 2026 10:00:00 +0200
 
 """
+
+
+NEW_AUTHOR = "New Maintainer <new@example.org>"
+DATE = "Tue, 15 Dec 2026 09:00:00 +0200"
 
 
 def _run(path: Path, *argv: str) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        rc = cl.main(list(argv), path)
+        rc = cl.main(list(argv), path, path.parent / "AUTHOR")
     return rc, out.getvalue(), err.getvalue()
 
 
@@ -64,8 +68,11 @@ class TestValidate(unittest.TestCase):
             "no bullets": OLD.replace("  * First release.\n", ""),
             "bad version": OLD.replace("(1.0.0)", "(1.0)"),
             "versions not decreasing": OLD.replace("(1.0.0)", "(1.2.0)"),
-            "no trailer": OLD.replace(" -- @AUTHOR@  Fri, 11 Dec 2026 10:00:00 +0200\n", ""),
-            "literal author": OLD.replace("@AUTHOR@", "Someone <a@example.org>"),
+            "no trailer": OLD.replace(
+                " -- Test Person <test@example.org>  Fri, 11 Dec 2026 10:00:00 +0200\n", ""
+            ),
+            "placeholder author": OLD.replace("Test Person <test@example.org>", "@AUTHOR@"),
+            "author without email": OLD.replace("Test Person <test@example.org>", "Test Person"),
             "bad date": OLD.replace("Fri, 11 Dec 2026 10:00:00 +0200", "yesterday"),
             "text before first header": "intro\n" + OLD,
         }
@@ -87,22 +94,23 @@ class TestLatest(unittest.TestCase):
 
 class TestNewEntry(unittest.TestCase):
     def test_entry_is_added_on_top_with_bullets_oldest_first(self):
-        text = cl.new_entry(OLD, "1.2.0", ["newest", "older"], "Tue, 15 Dec 2026 09:00:00 +0200")
+        text = cl.new_entry(OLD, "1.2.0", ["newest", "older"], NEW_AUTHOR, DATE)
         self.assertTrue(text.startswith("get-secret (1.2.0) unstable; urgency=medium\n"))
         self.assertLess(text.index("  * older"), text.index("  * newest"))
-        self.assertIn(" -- @AUTHOR@  Tue, 15 Dec 2026 09:00:00 +0200", text)
+        self.assertIn(f" -- {NEW_AUTHOR}  {DATE}", text)
+        self.assertNotIn("@AUTHOR@", text)
         self.assertTrue(text.endswith(OLD))
         self.assertEqual(cl.validate(text.replace(cl.PLACEHOLDER, "x")), [])
 
     def test_placeholder_when_no_commits(self):
-        text = cl.new_entry(OLD, "1.1.1", [], "Tue, 15 Dec 2026 09:00:00 +0200")
+        text = cl.new_entry(OLD, "1.1.1", [], NEW_AUTHOR, DATE)
         self.assertIn(cl.PLACEHOLDER, text)
         self.assertTrue(cl.validate(text))  # check fails until it is edited
 
     def test_version_must_be_new_and_well_formed(self):
         for version in ("1.1.0", "1.0.5", "2.0", "x"):
             with self.subTest(version), self.assertRaises(ValueError):
-                cl.new_entry(OLD, version, [], "d")
+                cl.new_entry(OLD, version, [], NEW_AUTHOR, DATE)
 
 
 class TestCommitSubjects(unittest.TestCase):
@@ -128,8 +136,9 @@ class TestCommitSubjects(unittest.TestCase):
 
 class TestMain(unittest.TestCase):
     def _path(self, d: str, text: str = OLD) -> Path:
-        path = Path(d) / "changelog.in"
+        path = Path(d) / "changelog"
         path.write_text(text)
+        (Path(d) / "AUTHOR").write_text(NEW_AUTHOR + "\n")
         return path
 
     def test_version_and_date(self):
@@ -159,7 +168,18 @@ class TestMain(unittest.TestCase):
         self.assertIn("added 1.2.0", out)
         self.assertTrue(text.startswith("get-secret (1.2.0)"))
         self.assertIn("  * Add z", text)
+        self.assertIn(f" -- {NEW_AUTHOR}  Tue, 15 Dec 2026 09:00:00 +0200", text)
         self.assertEqual(cl.validate(text), [])
+
+    def test_new_rejects_a_bad_author_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self._path(d)
+            (Path(d) / "AUTHOR").write_text("no email here\n")
+            with mock.patch.object(cl, "commit_subjects", return_value=[]):
+                rc, _, err = _run(path, "new", "1.2.0")
+            self.assertEqual(path.read_text(), OLD)
+        self.assertEqual(rc, 1)
+        self.assertIn("author must be", err)
 
     def test_new_rejects_an_old_version_and_leaves_the_file(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""changelog: create and check the Debian changelog source debian/changelog.in.
+"""changelog: create and check the Debian changelog debian/changelog.
 
 The changelog is the single source of the package version: the newest entry
-holds it. The trailer of every entry has the placeholder @AUTHOR@, which the
-build replaces with the content of the AUTHOR file, so the e-mail address is
-never written here.
+holds it. It is a history file. The trailer of every entry names the maintainer
+at the time of that release, so a new entry gets the name and e-mail address
+from the AUTHOR file written out, and older entries are never changed.
 
 Commands:
     new <version>   Add an entry for <version> on top. The bullets are filled
@@ -25,14 +25,17 @@ from email.utils import formatdate, parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHANGELOG = ROOT / "debian" / "changelog.in"
+CHANGELOG = ROOT / "debian" / "changelog"
+AUTHOR_FILE = ROOT / "AUTHOR"
 PACKAGE = "get-secret"
 PLACEHOLDER = "<WRITE CHANGES HERE>"
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 HEADER_RE = re.compile(
     rf"^{PACKAGE} \((?P<version>[^)]*)\) (?P<dist>\w+); urgency=(?P<urgency>\w+)$"
 )
-TRAILER_RE = re.compile(r"^ -- @AUTHOR@  (?P<date>.+)$")
+AUTHOR_PATTERN = r"(?P<name>[^<>]+?) <(?P<email>[^<>@\s]+@[^<>@\s]+)>"
+AUTHOR_RE = re.compile(rf"^{AUTHOR_PATTERN}$")
+TRAILER_RE = re.compile(rf"^ -- {AUTHOR_PATTERN}  (?P<date>.+)$")
 BULLET_RE = re.compile(r"^  \* \S")
 
 
@@ -75,7 +78,7 @@ def validate(text: str) -> list[str]:
         trailer = TRAILER_RE.match(body[-1])
         if trailer is None or sum(1 for line in body if TRAILER_RE.match(line)) != 1:
             problems.append(
-                f"{label}: needs one trailer ' -- @AUTHOR@  <RFC 2822 date>' at the end"
+                f"{label}: needs one trailer ' -- Name <email>  <RFC 2822 date>' at the end"
             )
         else:
             try:
@@ -121,10 +124,12 @@ def commit_subjects(since_version: str) -> list[str]:
     return [s for s in out.splitlines() if s and not s.startswith("Release ")]
 
 
-def new_entry(text: str, version: str, subjects: list[str], date: str) -> str:
+def new_entry(text: str, version: str, subjects: list[str], author: str, date: str) -> str:
     """Return *text* with a new entry for *version* on top."""
     if not VERSION_RE.match(version):
         raise ValueError(f"version must be <major>.<minor>.<patch>, got {version!r}")
+    if not AUTHOR_RE.match(author):
+        raise ValueError(f"author must be 'Name <email>', got {author!r}")
     current = latest(text)[0] if split_entries(text) else None
     if current and parse_version(version) <= parse_version(current):
         raise ValueError(f"version {version} must be newer than {current}")
@@ -134,7 +139,7 @@ def new_entry(text: str, version: str, subjects: list[str], date: str) -> str:
         "",
         *bullets,
         "",
-        f" -- @AUTHOR@  {date}",
+        f" -- {author}  {date}",
         "",
     ]
     return "\n".join(entry) + "\n" + text
@@ -143,10 +148,12 @@ def new_entry(text: str, version: str, subjects: list[str], date: str) -> str:
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="changelog.py",
-        description="Create and check debian/changelog.in.",
+        description="Create and check debian/changelog.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    add = sub.add_parser("new", help="Add an entry for a new version on top.")
+    add = sub.add_parser(
+        "new", help="Add an entry for a new version on top, with the maintainer from AUTHOR."
+    )
     add.add_argument("version", help="The new version, <major>.<minor>.<patch>.")
     add.add_argument("--date", help="RFC 2822 date for the trailer (default: now).")
     sub.add_parser("check", help="Validate the changelog.")
@@ -155,7 +162,9 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None, path: Path = CHANGELOG) -> int:
+def main(
+    argv: list[str] | None = None, path: Path = CHANGELOG, author_file: Path = AUTHOR_FILE
+) -> int:
     args = create_parser().parse_args(argv)
     text = path.read_text(encoding="utf-8")
     if args.command == "check":
@@ -175,8 +184,9 @@ def main(argv: list[str] | None = None, path: Path = CHANGELOG) -> int:
     else:
         try:
             subjects = commit_subjects(latest(text)[0]) if split_entries(text) else []
+            author = author_file.read_text(encoding="utf-8").strip()
             updated = new_entry(
-                text, args.version, subjects, args.date or formatdate(localtime=True)
+                text, args.version, subjects, author, args.date or formatdate(localtime=True)
             )
         except ValueError as exc:
             print(f"changelog: {exc}", file=sys.stderr)

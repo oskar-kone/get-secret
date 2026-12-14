@@ -1,7 +1,7 @@
 SOURCES := bin/get-secret bin/set-secret tools/changelog.py tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
-# The version and the date come from the newest entry of debian/changelog.in, the
+# The version and the date come from the newest entry of debian/changelog, the
 # author from AUTHOR. They are injected into the generated files. Nothing depends
 # on the build time, so builds are reproducible.
 VERSION := $(shell tools/changelog.py version)
@@ -21,8 +21,8 @@ all:
 	$(MAKE) deb
 
 # Stage a copy of the sources in build/ with the generated files injected: the
-# man pages (sources man/*.1) and debian/control, copyright and changelog
-# (sources debian/*.in; the changelog also holds the version). dpkg-buildpackage runs in the staged tree, so all of its
+# man pages (sources man/*.1) and debian/control and copyright (sources
+# debian/*.in). debian/changelog is a history file and is copied as it is. dpkg-buildpackage runs in the staged tree, so all of its
 # output (debian/files, substvars, the .deb) stays in build/ too.
 stage:
 	rm -rf build
@@ -32,7 +32,7 @@ stage:
 	rm -f $(STAGE)/debian/*.in
 	find $(STAGE) -name __pycache__ -prune -exec rm -rf {} +
 	for f in get-secret set-secret; do $(INJECT) man/$$f.1 > $(STAGE)/man/$$f.1; done
-	for f in control copyright changelog; do $(INJECT) debian/$$f.in > $(STAGE)/debian/$$f; done
+	for f in control copyright; do $(INJECT) debian/$$f.in > $(STAGE)/debian/$$f; done
 	! grep -rn '@[A-Z_]*@' $(STAGE)/man $(STAGE)/debian
 
 deb: lint stage

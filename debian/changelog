@@ -6,5 +6,5 @@ get-secret (1.0.0) unstable; urgency=medium
   * Desktop keyring and age/sops headless backends.
   * Man pages for both tools.
 
- -- @AUTHOR@  Mon, 14 Dec 2026 16:35:00 +0200
+ -- Oskar Lönnberg <oskar.lonnberg@kone.com>  Mon, 14 Dec 2026 16:35:00 +0200
 
