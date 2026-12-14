@@ -1,21 +1,22 @@
 SOURCES := bin/get-secret bin/set-secret tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
-# Plain `make` only builds the Debian package. `make all` also runs the tests first.
+# Plain `make` lints the code and builds the Debian package, without running the
+# unit tests. `make all` runs the tests first.
 .DEFAULT_GOAL := deb
 
 all:
 	$(MAKE) test
 	$(MAKE) deb
 
-deb:
+deb: lint
 	dpkg-buildpackage -us -uc -b
 	mkdir -p dist
 	mv ../get-secret_*.deb ../get-secret_*.buildinfo ../get-secret_*.changes dist/
 	lintian --profile debian --fail-on error,warning dist/get-secret_*.changes
 
 test: ruff-format ruff-lint mypy unittest
-lint: ruff-format-check ruff-lint mypy unittest
+lint: ruff-format-check ruff-lint mypy
 ruff-format:
 	$(UV_RUN) ruff format $(SOURCES)
 ruff-format-check:
