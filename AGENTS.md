@@ -44,6 +44,33 @@ documentation in `docs/` and `man/`.
 - Each tool stays runnable from a checkout (`bin/get-secret`) and from the
   installed package.
 
+## Releasing
+
+Follow these steps in order. Do not tag before every step passes.
+
+1. Start from `main` with a clean working tree (`git status` shows nothing) and
+   no unpushed work you did not intend to release.
+2. Choose the version by semantic versioning: patch for fixes, minor for
+   backward-compatible features, major for a change that breaks the command
+   line or the `config.json` format.
+3. Write the new version into `VERSION` (only there; every other file gets it
+   injected).
+4. Update the entry text in `debian/changelog.in` so it describes this release.
+   Keep older entries, if any, written out in full below the placeholder entry.
+5. Run `make all`. The tests, lint, license check, package build and lintian
+   must all pass. Fix any failure before continuing.
+6. Check the built package: `dpkg -I build/get-secret_<version>_all.deb` shows
+   the new version, and `man -l build/get-secret-<version>/man/get-secret.1`
+   shows it in the footer.
+7. Commit `VERSION` and `debian/changelog.in` alone, with the subject
+   `Release <version>`.
+8. Tag that commit with an annotated tag: `git tag -a v<version> -m "get-secret <version>"`.
+   The tag name is `v` plus the content of `VERSION`.
+9. Run `make clean`.
+10. Do not push the commit or the tag, make the repo public, or publish the
+    package without the user's confirmation. Never move or delete a tag that
+    was pushed. Fix a bad release with a new patch version.
+
 ## Layout
 
 | Path | Content |
