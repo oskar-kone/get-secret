@@ -1,6 +1,11 @@
 SOURCES := bin/get-secret bin/set-secret get_secret tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
+deb:
+	dpkg-buildpackage -us -uc -b
+	mkdir -p dist
+	mv ../get-secret_*.deb ../get-secret_*.buildinfo ../get-secret_*.changes dist/
+
 test: ruff-format ruff-lint mypy unittest
 lint: ruff-format-check ruff-lint mypy unittest
 ruff-format:
@@ -15,5 +20,5 @@ mypy:
 unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:
-	rm -rf .mypy_cache .ruff_cache __pycache__ */__pycache__
-.PHONY: test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
+	rm -rf dist .mypy_cache .ruff_cache __pycache__ */__pycache__
+.PHONY: deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
