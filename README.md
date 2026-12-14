@@ -121,6 +121,14 @@ make test      # format, ruff, mypy and unit tests
 make all       # make test, then make deb
 ```
 
+The version is stored once in `VERSION` and the author once in `AUTHOR`. `make`
+injects them into the generated files: the man pages in `build/man/` (sources are
+`man/*.1`) and `debian/control`, `debian/copyright` and `debian/changelog`
+(sources are `debian/*.in`). Edit the sources, never the generated files.
+To release a new version, change `VERSION` and the entry text in
+`debian/changelog.in`. The entry for the current version uses the placeholders;
+older entries, if any, are written out in full above it. `make lint` checks that `LICENSE` has the address from `AUTHOR`.
+
 Standard library only at runtime. See [AGENTS.md](AGENTS.md) for the rules for
 contributors and AI agents.
 

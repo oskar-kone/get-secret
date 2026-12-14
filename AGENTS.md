@@ -27,7 +27,9 @@ documentation in `docs/` and `man/`.
 
 - Examples use neutral names such as `example-service`.
 - No company, product, host or ticket names. The only personal identifier is
-  the owner's e-mail address in `LICENSE` and `debian/`.
+  the owner's e-mail address. It is stored once in `AUTHOR` (name and e-mail).
+  `LICENSE` is a plain file and the only allowed copy. Never write the address
+  anywhere else. Generated files get it injected from `AUTHOR`.
 - Names are singular: `get-secret`, `set-secret`.
 
 ## Working rules

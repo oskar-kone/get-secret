@@ -27,6 +27,11 @@ $(DEBIAN): debian/%: debian/%.in VERSION AUTHOR
 
 generate: $(GENERATED)
 
+# LICENSE is a plain file, never generated. It is the only allowed copy of the
+# author's e-mail address, so check that it matches AUTHOR.
+check-license:
+	grep -qF "$$(sed 's/.*<\(.*\)>.*/\1/' AUTHOR)" LICENSE
+
 # Plain `make` lints the code and builds the Debian package, without running the
 # unit tests. `make all` runs the tests first.
 .DEFAULT_GOAL := deb
@@ -42,7 +47,7 @@ deb: lint generate
 	lintian --profile debian --fail-on error,warning dist/get-secret_*.changes
 
 test: ruff-format ruff-lint mypy unittest
-lint: ruff-format-check ruff-lint mypy
+lint: ruff-format-check ruff-lint mypy check-license
 ruff-format:
 	$(UV_RUN) ruff format $(SOURCES)
 ruff-format-check:
@@ -56,4 +61,4 @@ unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:
 	rm -rf build dist $(DEBIAN) .mypy_cache .ruff_cache __pycache__ */__pycache__
-.PHONY: all generate deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
+.PHONY: all generate check-license deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
