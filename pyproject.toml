@@ -1,14 +1,4 @@
-[project]
-name = "get-secret"
-version = "0.1.0"
-description = "Hand named secrets to a command after user approval"
-requires-python = ">=3.12"
-license = "MIT"
-dependencies = []
-
-[dependency-groups]
-dev = ["ruff>=0.6", "mypy>=1.10"]
-
+# Tool settings only. The version is in VERSION and the author in AUTHOR.
 [tool.ruff]
 line-length = 100
 extend-exclude = ["*.pyc", "__pycache__", "debian"]
