@@ -29,9 +29,6 @@ from .secretspec import secrets_file_path as secrets_file_path
 from .secretspec import sops_config_path as sops_config_path
 from .secretspec import sops_env as sops_env
 from .secretspec import validate_config as validate_config
-from .simpleyaml import YamlError as YamlError
-from .simpleyaml import parse_simple_yaml as parse_simple_yaml
-from .simpleyaml import yaml_get as yaml_get
 
 
 def add_verbosity(parser: argparse.ArgumentParser) -> None:
