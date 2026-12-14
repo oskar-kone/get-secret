@@ -1,5 +1,0 @@
-get-secret (0.1.0) unstable; urgency=medium
-
-  * Initial release: get-secret and set-secret with man pages.
-
- -- Oskar Lönnberg <oskar.lonnberg@kone.com>  Mon, 14 Dec 2026 14:53:03 +0200

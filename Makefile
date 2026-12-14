@@ -8,13 +8,20 @@ VERSION := $(shell cat VERSION)
 AUTHOR := $(shell cat AUTHOR)
 EPOCH := $(or $(SOURCE_DATE_EPOCH),$(shell date +%s))
 DATE := $(shell date -u -d @$(EPOCH) +"%B %Y")
-INJECT = sed -e 's|@VERSION@|$(VERSION)|g' -e 's|@AUTHOR@|$(AUTHOR)|g' -e 's|@DATE@|$(DATE)|g'
+RFC_DATE := $(shell date -u -R -d @$(EPOCH))
+INJECT = sed -e 's|@VERSION@|$(VERSION)|g' -e 's|@AUTHOR@|$(AUTHOR)|g' -e 's|@DATE@|$(DATE)|g' -e 's|@RFC_DATE@|$(RFC_DATE)|g'
 MAN := build/man/get-secret.1 build/man/set-secret.1
-GENERATED := $(MAN)
+DEBIAN := debian/control debian/copyright debian/changelog
+GENERATED := $(MAN) $(DEBIAN)
 
 # Man page sources are man/*.1. Generated copies go to build/man/.
 build/man/%.1: man/%.1 VERSION AUTHOR
 	mkdir -p build/man
+	$(INJECT) $< > $@
+	! grep -n '@[A-Z_]*@' $@
+
+# Debian control files come from debian/*.in with the same injection.
+$(DEBIAN): debian/%: debian/%.in VERSION AUTHOR
 	$(INJECT) $< > $@
 	! grep -n '@[A-Z_]*@' $@
 
@@ -48,5 +55,5 @@ mypy:
 unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:
-	rm -rf build dist .mypy_cache .ruff_cache __pycache__ */__pycache__
+	rm -rf build dist $(DEBIAN) .mypy_cache .ruff_cache __pycache__ */__pycache__
 .PHONY: all generate deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean

@@ -1,9 +1,9 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: get-secret
-Upstream-Contact: Oskar Lönnberg <oskar.lonnberg@kone.com>
+Upstream-Contact: @AUTHOR@
 
 Files: *
-Copyright: 2026 oskar.lonnberg@kone.com
+Copyright: 2026 @AUTHOR@
 License: MIT
 
 License: MIT
