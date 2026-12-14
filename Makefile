@@ -1,6 +1,13 @@
 SOURCES := bin/get-secret bin/set-secret tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
+# Plain `make` only builds the Debian package. `make all` also runs the tests first.
+.DEFAULT_GOAL := deb
+
+all:
+	$(MAKE) test
+	$(MAKE) deb
+
 deb:
 	dpkg-buildpackage -us -uc -b
 	mkdir -p dist
@@ -22,4 +29,4 @@ unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:
 	rm -rf dist .mypy_cache .ruff_cache __pycache__ */__pycache__
-.PHONY: deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
+.PHONY: all deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
