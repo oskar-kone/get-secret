@@ -1,6 +1,25 @@
 SOURCES := bin/get-secret bin/set-secret tests
 UV_RUN := uv run --no-project --with ruff --with mypy
 
+# The version is stored once in VERSION and the author once in AUTHOR. They are
+# injected into the generated files below. SOURCE_DATE_EPOCH makes builds
+# reproducible.
+VERSION := $(shell cat VERSION)
+AUTHOR := $(shell cat AUTHOR)
+EPOCH := $(or $(SOURCE_DATE_EPOCH),$(shell date +%s))
+DATE := $(shell date -u -d @$(EPOCH) +"%B %Y")
+INJECT = sed -e 's|@VERSION@|$(VERSION)|g' -e 's|@AUTHOR@|$(AUTHOR)|g' -e 's|@DATE@|$(DATE)|g'
+MAN := build/man/get-secret.1 build/man/set-secret.1
+GENERATED := $(MAN)
+
+# Man page sources are man/*.1. Generated copies go to build/man/.
+build/man/%.1: man/%.1 VERSION AUTHOR
+	mkdir -p build/man
+	$(INJECT) $< > $@
+	! grep -n '@[A-Z_]*@' $@
+
+generate: $(GENERATED)
+
 # Plain `make` lints the code and builds the Debian package, without running the
 # unit tests. `make all` runs the tests first.
 .DEFAULT_GOAL := deb
@@ -9,7 +28,7 @@ all:
 	$(MAKE) test
 	$(MAKE) deb
 
-deb: lint
+deb: lint generate
 	dpkg-buildpackage -us -uc -b
 	mkdir -p dist
 	mv ../get-secret_*.deb ../get-secret_*.buildinfo ../get-secret_*.changes dist/
@@ -29,5 +48,5 @@ mypy:
 unittest:
 	python3 -m unittest discover -s tests -p 'test_*.py'
 clean:
-	rm -rf dist .mypy_cache .ruff_cache __pycache__ */__pycache__
-.PHONY: all deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
+	rm -rf build dist .mypy_cache .ruff_cache __pycache__ */__pycache__
+.PHONY: all generate deb test lint ruff-format ruff-format-check ruff-lint mypy unittest clean
