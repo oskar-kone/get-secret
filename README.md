@@ -37,7 +37,7 @@ From the Debian package (installs both tools and their man pages):
 
 ```bash
 make deb
-sudo apt install ../get-secret_*_all.deb
+sudo apt install ./dist/get-secret_*_all.deb
 ```
 
 From a checkout, run the tools directly:
