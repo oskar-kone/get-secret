@@ -1,0 +1,25 @@
+[project]
+name = "get-secret"
+version = "0.1.0"
+description = "Hand named secrets to a command after user approval"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff>=0.6", "mypy>=1.10"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.pyc", "__pycache__", "debian"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "N", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"bin/*" = ["E402"]
+"tests/*" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
