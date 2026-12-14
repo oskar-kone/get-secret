@@ -292,7 +292,7 @@ class TestHeadlessRead(unittest.TestCase):
     def _env_with_vault(self, d: str, content: str | None) -> dict[str, str]:
         """Return an env pointing config at *d*; write the vault if *content*."""
         if content is not None:
-            vault = Path(d) / "get-secret" / "secrets.enc.yaml"
+            vault = Path(d) / "get-secret" / "secrets.enc.json"
             vault.parent.mkdir(parents=True, exist_ok=True)
             vault.write_text(content)
         return {"XDG_CONFIG_HOME": d}
@@ -302,13 +302,12 @@ class TestHeadlessRead(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             env = self._env_with_vault(d, "encrypted")
 
-            # Only sops is shelled out to now; the YAML is parsed in-process.
-            decrypted = (
-                "example-service:\n"
-                "  client_id: ID-VALUE\n"
-                f"  client_secret: {SENTINEL}\n"
-                "sops:\n"
-                "  version: 3.9.0\n"
+            # Only sops is shelled out to now; the JSON is parsed in-process.
+            decrypted = json.dumps(
+                {
+                    "example-service": {"client_id": "ID-VALUE", "client_secret": SENTINEL},
+                    "sops": {"version": "3.9.0"},
+                }
             )
 
             def fake_run(cmd, *a, **kw):
@@ -330,8 +329,10 @@ class TestHeadlessRead(unittest.TestCase):
 
             def fake_run(cmd, *a, **kw):
                 if cmd[0] == "sops":
-                    # client_secret absent -> yaml_get returns None.
-                    return _completed(stdout="example-service:\n  client_id: ID-VALUE\n")
+                    # client_secret absent -> reported as missing.
+                    return _completed(
+                        stdout=json.dumps({"example-service": {"client_id": "ID-VALUE"}})
+                    )
                 raise AssertionError(cmd)
 
             with (

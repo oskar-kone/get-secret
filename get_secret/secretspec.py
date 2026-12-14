@@ -41,7 +41,7 @@ from pathlib import Path
 # (default ~/.local/state).
 APP_DIRNAME = "get-secret"
 CONFIG_FILENAME = "config.json"
-SECRETS_FILENAME = "secrets.enc.yaml"
+SECRETS_FILENAME = "secrets.enc.json"
 AUDIT_DIRNAME = "get-secret"
 # Default age identity sops decrypts the headless vault with. Used automatically
 # so a default setup needs no SOPS_AGE_KEY_FILE export; override by setting that

@@ -231,7 +231,7 @@ class TestStoreHeadless(unittest.TestCase):
             return _ok()
 
         with tempfile.TemporaryDirectory() as d:
-            vault = Path(d) / "get-secret" / "secrets.enc.yaml"
+            vault = Path(d) / "get-secret" / "secrets.enc.json"
             vault.parent.mkdir(parents=True)
             vault.write_text("encrypted")
             env = {"XDG_CONFIG_HOME": d}
